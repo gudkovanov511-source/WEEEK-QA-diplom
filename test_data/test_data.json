@@ -1,0 +1,14 @@
+{
+  "project": {
+    "create_name": "Тестовый проект QA",
+    "updated_name": "Тестовый проект QA (изменён)"
+  },
+  "board": {
+    "create_name": "Тестовая доска QA",
+    "updated_name": "Тестовая доска QA (изменена)"
+  },
+  "task": {
+    "create_title": "Тестовая задача QA",
+    "updated_title": "Тестовая задача QA (изменена)"
+  }
+}
