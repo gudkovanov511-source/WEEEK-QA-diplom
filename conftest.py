@@ -1,8 +1,17 @@
 import pytest
 import allure
+import os
+import configparser
+from pathlib import Path
 from typing import Generator
 from selenium import webdriver
+from dotenv import load_dotenv
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.remote.webdriver import WebDriver
+
+load_dotenv()
 
 
 @pytest.fixture(scope="session")
@@ -15,3 +24,45 @@ def browser() -> Generator[WebDriver, None, None]:
     yield driver
     with allure.step("Закрыть браузер Chrome"):
         driver.quit()
+
+
+@pytest.fixture(scope="session")
+def wait(browser: WebDriver) -> WebDriverWait:
+    return WebDriverWait(browser, 10)
+
+
+@pytest.fixture(scope="session")
+@allure.step("Авторизация пользователя")
+def authorized_page(browser: WebDriver, wait: WebDriverWait) -> WebDriver:
+    """Авторизованный пользователь"""
+    # Войти на страницу авторизации WEEEK
+    config = configparser.ConfigParser()
+    config.read(Path(__file__).parent / "conf.ini", encoding="utf-8")
+    browser.get(config.get("ui", "ui_auth_url"))
+    # Нажать на кнопку "Войти"
+    wait.until(
+        EC.element_to_be_clickable(
+            (By.CSS_SELECTOR, "a.header__button[href*='welcome']")
+            )).click()
+    # ввести почту (By.CSS_SELECTOR, "input[name='email']")
+    wait.until(
+        EC.element_to_be_clickable(
+            (By.CSS_SELECTOR, "input[name='email']")
+            )).send_keys(os.getenv("WEEEK_EMAIL"))
+    # продолжить
+    wait.until(
+            EC.element_to_be_clickable(
+                (By.XPATH, "//button[.//span[normalize-space()='Продолжить']]")
+                )).click()
+    # ввести пароль
+    wait.until(
+        EC.element_to_be_clickable(
+            (By.CSS_SELECTOR, "input[name='password']")
+        )).send_keys(os.getenv("WEEEK_PASSWORD"))
+    # подтвердить
+    wait.until(
+        EC.element_to_be_clickable(
+            (By.XPATH, "//button[.//span[normalize-space()='Продолжить']]")
+        )).click()
+    wait.until(EC.url_contains("/ws/"))
+    return browser
