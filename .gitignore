@@ -38,3 +38,5 @@ debug_*.png
 .vscode/
 .DS_Store
 Thumbs.db
+
+tests/ui/test_smoke.py
