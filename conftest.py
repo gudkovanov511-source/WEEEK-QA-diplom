@@ -3,6 +3,7 @@ import allure
 import os
 import configparser
 from pages.project_page import ProjectPage
+from pages.task_page import TaskPage
 from faker import Faker
 from pathlib import Path
 from typing import Generator
@@ -71,7 +72,7 @@ def authorized_page(browser: WebDriver, wait: WebDriverWait) -> WebDriver:
     return browser
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture(scope="function")
 def project_for_boards(authorized_page, wait: WebDriverWait) -> dict:
     project_page = ProjectPage(authorized_page)   
     board_proj_name = f"Проект {fake.unique.word()}"
@@ -89,5 +90,19 @@ def project_for_boards(authorized_page, wait: WebDriverWait) -> dict:
     yield board_proj_data
     try:
         project_page.delete_project(board_proj_name)
+    except Exception:
+        pass
+
+
+@pytest.fixture(scope="function")
+def task_for_delete(authorized_page) -> str:
+    task_page = TaskPage(authorized_page)
+    task_name = f"Задача {fake.unique.word()}"
+    task_page.create_task(task_name)
+
+    yield task_name
+    try:
+        if task_page.is_task_present(task_name):
+            task_page.delete_task(task_name)
     except Exception:
         pass
