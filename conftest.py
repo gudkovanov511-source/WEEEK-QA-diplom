@@ -2,6 +2,8 @@ import pytest
 import allure
 import os
 import configparser
+from pages.project_page import ProjectPage
+from faker import Faker
 from pathlib import Path
 from typing import Generator
 from selenium import webdriver
@@ -12,6 +14,7 @@ from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.remote.webdriver import WebDriver
 
 load_dotenv()
+fake = Faker("ru_RU")
 
 
 @pytest.fixture(scope="session")
@@ -66,3 +69,25 @@ def authorized_page(browser: WebDriver, wait: WebDriverWait) -> WebDriver:
         )).click()
     wait.until(EC.url_contains("/ws/"))
     return browser
+
+
+@pytest.fixture(scope="module")
+def project_for_boards(authorized_page, wait: WebDriverWait) -> dict:
+    project_page = ProjectPage(authorized_page)   
+    board_proj_name = f"Проект {fake.unique.word()}"
+    project_page.create_project(board_proj_name)
+    wait.until(EC.url_contains("/project/"))
+    url = authorized_page.current_url
+    parts = url.split("/")
+    position = parts.index("project")
+    board_proj_id = parts[position + 1]
+    board_proj_data = {
+        "name": board_proj_name,
+        "id": board_proj_id,
+    }
+
+    yield board_proj_data
+    try:
+        project_page.delete_project(board_proj_name)
+    except Exception:
+        pass
