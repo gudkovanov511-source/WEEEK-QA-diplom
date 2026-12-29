@@ -2,6 +2,7 @@ import allure
 from pages.base_page import BasePage
 from selenium.webdriver.common.by import By
 from selenium.webdriver.remote.webdriver import WebDriver
+from selenium.webdriver.support import expected_conditions as EC
 
 
 class ProjectPage(BasePage):
@@ -97,13 +98,14 @@ class ProjectPage(BasePage):
 
     @allure.step("Удаление проекта {name}")
     def delete_project(self, name: str) -> None:
-        """Удаляет проект через меню "Все проекты" по названию проекта"""
         self.click(self.ALL_PROJECTS_TAB)
         locator_name = (
             self.PROJECT_NAME_BY_TEXT[0],
             self.PROJECT_NAME_BY_TEXT[1].format(new_name=name),
         )
         self.wait_for_text(locator_name)
+        element = self._driver.find_element(*locator_name)
+
         locator_dots = (
             self.THREE_DOTS_BUTTON[0],
             self.THREE_DOTS_BUTTON[1].format(name=name),
@@ -111,4 +113,6 @@ class ProjectPage(BasePage):
         self.click(locator_dots)
         self.click(self.DELETE_PROJECT_ITEM)
         self.click(self.CONFIRM_DELETE_PROJECT_BUTTON)
-        self.wait_for_delete(locator_name)
+
+        # Ждём, пока удалённый элемент исчезнет из DOM
+        self._wait.until(EC.staleness_of(element))

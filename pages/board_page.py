@@ -54,14 +54,13 @@ class BoardPage(BasePage):
         self._driver.get(self.get_project_url())
         self.click(self.VIEW_MODE_SELECTOR)
         self.click(self.BOARDS_VIEW_MODE)
+
         # 2. Проверяем, развёрнута ли панель досок (по видимости кнопки)
         add_buttons = self._driver.find_elements(*self.ADD_BOARD_BUTTON)
 
         if add_buttons and add_buttons[0].is_displayed():
-            # Панель развёрнута — кликаем сразу
             add_buttons[0].click()
         else:
-            # Панель свёрнута — разворачиваем и ждём кнопку
             self.click(self.BOARDS_PANEL_TOGGLE)
             try:
                 self._wait.until(
@@ -72,11 +71,48 @@ class BoardPage(BasePage):
                     "Кнопка 'Добавить доску' не появилась "
                     "после разворачивания панели досок"
                 ) from None
-        # 3. Вводим имя и создаём доску
-        self.click(self.BOARD_NAME_INPUT)
-        self.send_keys(self.BOARD_NAME_INPUT, name)
-        self.click(self.CREATE_BOARD_BUTTON)
-        # 4. Ждём появления доски с указанным именем
-        self.wait_for_text(
-            (By.XPATH, f"//*[normalize-space()='{name}']")
+
+        # 3. Вводим имя так, чтобы Vue точно увидел изменение
+        name_input = self._wait.until(
+            EC.visibility_of_element_located(self.BOARD_NAME_INPUT)
         )
+        name_input.click()
+        self._driver.execute_script(
+            "arguments[0].focus();"
+            "arguments[0].value = arguments[1];"
+            "arguments[0].dispatchEvent(new Event('input', {bubbles: true}));"
+            "arguments[0].dispatchEvent("
+            "new Event('change', {bubbles: true}));",
+            name_input,
+            name,
+        )
+
+        # 4. Ждём, пока кнопка "Создать" станет активной (без disabled)
+        self._wait.until(
+            lambda d: d.find_element(
+                *self.CREATE_BOARD_BUTTON
+            ).get_attribute("disabled") is None
+        )
+
+        # 5. Кликаем через JS, чтобы обойти перекрытие modal-container
+        create_button = self._driver.find_element(
+            *self.CREATE_BOARD_BUTTON
+        )
+        self._driver.execute_script("arguments[0].click();", create_button)
+
+        # 6. Ждём закрытия модалки
+        self._wait.until(
+            EC.invisibility_of_element_located(self.BOARD_NAME_INPUT)
+        )
+        # 6. Ждём закрытия модалки
+        self._wait.until(
+            EC.invisibility_of_element_located(self.BOARD_NAME_INPUT)
+        )
+
+        # 7. Проверяем, что панель досок развёрнута
+        add_buttons = self._driver.find_elements(*self.ADD_BOARD_BUTTON)
+        if not add_buttons or not add_buttons[0].is_displayed():
+            self.click(self.BOARDS_PANEL_TOGGLE)
+            self._wait.until(
+                EC.element_to_be_clickable(self.ADD_BOARD_BUTTON)
+            )

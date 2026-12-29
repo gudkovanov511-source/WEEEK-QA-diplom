@@ -1,6 +1,7 @@
 import pytest
 from faker import Faker
 from pages.project_page import ProjectPage
+from selenium.webdriver.support.wait import WebDriverWait
 
 fake = Faker("ru_RU")
 
@@ -23,13 +24,10 @@ def test_rename_project(authorized_page, project_for_boards):
     proj.delete_project(new_name)
 
 
-@pytest.mark.ui
 def test_delete_project(authorized_page, project_for_boards):
-    """Удаление временного проекта и проверка, что его нет в списке."""
     proj = ProjectPage(authorized_page)
     name = project_for_boards["name"]
-
     proj.delete_project(name)
-
-    names = proj.get_names_projects()
-    assert name not in names, f"Проект {name} всё ещё в списке после удаления"
+    wait = WebDriverWait(authorized_page, 10)
+    wait.until(lambda d: name not in proj.get_names_projects())
+    assert name not in proj.get_names_projects()

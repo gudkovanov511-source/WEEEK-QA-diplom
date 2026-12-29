@@ -2,6 +2,7 @@ import pytest
 import allure
 import os
 import configparser
+import time
 from pages.project_page import ProjectPage
 from pages.task_page import TaskPage
 from faker import Faker
@@ -77,7 +78,7 @@ def project_for_boards(
     authorized_page: WebDriver, wait: WebDriverWait
 ) -> Generator[dict, None, None]:
     project_page = ProjectPage(authorized_page)
-    board_proj_name = f"Проект {fake.unique.word()}"
+    board_proj_name = f"Проект {fake.unique.word()} {time.time_ns()}"
     project_page.create_project(board_proj_name)
 
     # Переходим во "Все проекты" — там стабильные локаторы
