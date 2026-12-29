@@ -1,15 +1,31 @@
 import allure
 import pytest
-from faker import Faker
-
+from selenium.webdriver.remote.webdriver import WebDriver
 from pages.task_page import TaskPage
 
-fake = Faker("ru_RU")
 
-
+@allure.story("Задачи")
 @allure.title("Создание задачи")
 @pytest.mark.ui
-def test_create_task(authorized_page):
+def test_create_task(
+    authorized_page: WebDriver, task_for_delete: str
+) -> None:
+    """Проверяет, что созданная задача появляется на странице."""
     task_page = TaskPage(authorized_page)
-    task_name = f"Задача {fake.unique.word()}"
-    task_page.create_task(task_name)
+    assert task_page.is_task_present(task_for_delete), (
+        f"Задача {task_for_delete} не найдена после создания"
+    )
+
+
+@allure.story("Задачи")
+@allure.title("Удаление задачи")
+@pytest.mark.ui
+def test_delete_task(
+    authorized_page: WebDriver, task_for_delete: str
+) -> None:
+    """Проверяет, что задача удаляется и исчезает со страницы."""
+    task_page = TaskPage(authorized_page)
+    task_page.delete_task(task_for_delete)
+    assert not task_page.is_task_present(task_for_delete), (
+        f"Задача {task_for_delete} всё ещё на странице после удаления"
+    )
