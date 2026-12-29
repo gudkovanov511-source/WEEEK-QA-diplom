@@ -1,18 +1,35 @@
 import pytest
+from faker import Faker
 from pages.project_page import ProjectPage
 
-
-@pytest.mark.ui
-def test_rename_project(authorized_page):
-    proj = ProjectPage(authorized_page)
-    proj.rename_project("Проекты", "Новые проекты")
-    names = proj.get_names_projects()
-    assert "Новые проекты" in names
+fake = Faker("ru_RU")
 
 
 @pytest.mark.ui
-def test_delete_project(authorized_page):
+def test_rename_project(authorized_page, project_for_boards):
+    """Переименование временного проекта и проверка результата."""
     proj = ProjectPage(authorized_page)
-    proj.delete_project("Проекты")
+    old_name = project_for_boards["name"]
+    new_name = f"Проект {fake.unique.word()} (изменён)"
+
+    proj.rename_project(old_name, new_name)
+
     names = proj.get_names_projects()
-    assert "Проекты" not in names
+    assert new_name in names, f"Проект {new_name} не найден после"
+    " переименования"
+    assert old_name not in names, f"Старое имя {old_name} осталось в списке"
+
+    # Убираем проект по новому имени, чтобы не оставлять мусор
+    proj.delete_project(new_name)
+
+
+@pytest.mark.ui
+def test_delete_project(authorized_page, project_for_boards):
+    """Удаление временного проекта и проверка, что его нет в списке."""
+    proj = ProjectPage(authorized_page)
+    name = project_for_boards["name"]
+
+    proj.delete_project(name)
+
+    names = proj.get_names_projects()
+    assert name not in names, f"Проект {name} всё ещё в списке после удаления"
