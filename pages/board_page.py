@@ -73,6 +73,7 @@ class BoardPage(BasePage):
                     "после разворачивания панели досок"
                 ) from None
         # 3. Вводим имя и создаём доску
+        self.click(self.BOARD_NAME_INPUT)
         self.send_keys(self.BOARD_NAME_INPUT, name)
         self.click(self.CREATE_BOARD_BUTTON)
         # 4. Ждём появления доски с указанным именем
