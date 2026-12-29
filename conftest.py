@@ -73,11 +73,26 @@ def authorized_page(browser: WebDriver, wait: WebDriverWait) -> WebDriver:
 
 
 @pytest.fixture(scope="function")
-def project_for_boards(authorized_page, wait: WebDriverWait) -> dict:
-    project_page = ProjectPage(authorized_page)   
+def project_for_boards(
+    authorized_page: WebDriver, wait: WebDriverWait
+) -> Generator[dict, None, None]:
+    project_page = ProjectPage(authorized_page)
     board_proj_name = f"Проект {fake.unique.word()}"
     project_page.create_project(board_proj_name)
+
+    # Переходим во "Все проекты" — там стабильные локаторы
+    project_page.click(ProjectPage.ALL_PROJECTS_TAB)
+
+    locator_name = (
+        ProjectPage.PROJECT_NAME_BY_TEXT[0],
+        ProjectPage.PROJECT_NAME_BY_TEXT[1].format(
+            new_name=board_proj_name
+        ),
+    )
+    project_page.wait_for_text(locator_name)
+    project_page.click(locator_name)
     wait.until(EC.url_contains("/project/"))
+
     url = authorized_page.current_url
     parts = url.split("/")
     position = parts.index("project")
@@ -88,14 +103,25 @@ def project_for_boards(authorized_page, wait: WebDriverWait) -> dict:
     }
 
     yield board_proj_data
+
     try:
-        project_page.delete_project(board_proj_name)
+        project_page.click(ProjectPage.ALL_PROJECTS_TAB)
+        locator_name = (
+            ProjectPage.PROJECT_NAME_BY_TEXT[0],
+            ProjectPage.PROJECT_NAME_BY_TEXT[1].format(
+                new_name=board_proj_name
+            ),
+        )
+        if authorized_page.find_elements(*locator_name):
+            project_page.delete_project(board_proj_name)
     except Exception:
         pass
 
 
 @pytest.fixture(scope="function")
-def task_for_delete(authorized_page) -> str:
+def task_for_delete(
+    authorized_page: WebDriver,
+) -> Generator[str, None, None]:
     task_page = TaskPage(authorized_page)
     task_name = f"Задача {fake.unique.word()}"
     task_page.create_task(task_name)
