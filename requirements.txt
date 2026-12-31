@@ -1,6 +1,6 @@
-selenium 
-requests 
-pytest 
-allure-pytest
-python-dotenv
-Faker 
+selenium>=4.55,<5.0
+requests>=2.34,<3.0
+pytest>=9.2,<10.0
+allure-pytest>=2.16,<3.0
+python-dotenv>=1.2,<2.0
+Faker>=40.83,<41.0
