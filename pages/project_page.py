@@ -63,6 +63,7 @@ class ProjectPage(BasePage):
     def __init__(self, driver: WebDriver) -> None:
         super().__init__(driver)
 
+    @allure.step("Получение списка имён проектов")
     def get_names_projects(self) -> list[str]:
         names = self._driver.find_elements(
             By.CSS_SELECTOR, ".projects-list-nav-project__name")
