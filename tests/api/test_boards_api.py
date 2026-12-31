@@ -54,6 +54,11 @@ def test_create_board(
             board_api.delete_board(board_id)
 
 
+@allure.epic("Weeek API")
+@allure.feature("Управление досками")
+@allure.story("Удаление доски")
+@allure.title("Удаление доски через API по идентификатору")
+@allure.severity(allure.severity_level.CRITICAL)
 @pytest.mark.api
 def test_delete_board(
     api_client: BaseApi, api_board: dict
