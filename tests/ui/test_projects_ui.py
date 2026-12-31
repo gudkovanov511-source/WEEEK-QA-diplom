@@ -24,6 +24,7 @@ def test_rename_project(authorized_page, project_for_boards):
     proj.delete_project(new_name)
 
 
+@pytest.mark.ui
 def test_delete_project(authorized_page, project_for_boards):
     proj = ProjectPage(authorized_page)
     name = project_for_boards["name"]
