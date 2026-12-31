@@ -5,6 +5,9 @@ import configparser
 import time
 from pages.project_page import ProjectPage
 from pages.task_page import TaskPage
+from api.base_api import BaseApi
+from api.project_api import ProjectApi
+from test_data.data_provider import DataProvider
 from faker import Faker
 from pathlib import Path
 from typing import Generator
@@ -131,5 +134,37 @@ def task_for_delete(
     try:
         if task_page.is_task_present(task_name):
             task_page.delete_task(task_name)
+    except Exception:
+        pass
+
+
+@pytest.fixture(scope="session")
+def api_client() -> BaseApi:
+    base_url = os.getenv("WEEEK_API_BASE_URL")
+    token = os.getenv("WEEEK_API_TOKEN")
+    assert base_url, "Не задан WEEEK_API_BASE_URL в .env"
+    assert token, "Не задан WEEEK_API_TOKEN в .env"
+    return BaseApi(base_url=base_url, token=token)
+
+
+@pytest.fixture(scope="function")
+def api_project(
+    api_client: BaseApi,
+) -> Generator[dict, None, None]:
+    """Создаёт проект через API и удаляет его после теста."""
+    project_api = ProjectApi(api_client)
+    base_name = DataProvider().get_project_name()
+    name = f"{base_name} {fake.unique.word()}"
+
+    response = project_api.create_project(name)
+    assert response.status_code in (200, 201), (
+        f"Проект не создан: {response.status_code} {response.text}"
+    )
+    project_id = response.json()["project"]["id"]
+
+    yield {"id": project_id, "name": name}
+
+    try:
+        project_api.delete_project(project_id)
     except Exception:
         pass
