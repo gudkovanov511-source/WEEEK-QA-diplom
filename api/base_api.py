@@ -27,8 +27,8 @@ class BaseApi:
     def post(self, endpoint: str, **kwargs: Any) -> Response:
         return self._session.post(self._url(endpoint), **kwargs)
 
-    def patch(self, endpoint: str, **kwargs: Any) -> Response:
-        return self._session.patch(self._url(endpoint), **kwargs)
+    def put(self, endpoint: str, **kwargs: Any) -> Response:
+        return self._session.put(self._url(endpoint), **kwargs)
 
     def delete(self, endpoint: str, **kwargs: Any) -> Response:
         return self._session.delete(self._url(endpoint), **kwargs)
