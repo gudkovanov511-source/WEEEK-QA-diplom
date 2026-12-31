@@ -8,6 +8,13 @@ __pycache__/
 *.py[cod]
 *.pyo
 *.pyc
+*.egg-info/
+build/
+dist/
+
+# Тестовое покрытие
+.coverage
+htmlcov/
 
 # Pytest
 .pytest_cache/
@@ -31,12 +38,10 @@ msedgedriver.exe
 
 # Логи и отладочные скриншоты
 *.log
-debug_*.png
+debug*.png
 
 # IDE и ОС
 .idea/
 .vscode/
 .DS_Store
 Thumbs.db
-
-tests/ui/test_smoke.py
