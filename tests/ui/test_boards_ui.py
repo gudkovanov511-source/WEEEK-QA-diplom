@@ -1,4 +1,5 @@
 import pytest
+import allure
 from faker import Faker
 from selenium.webdriver.common.by import By
 from selenium.webdriver.remote.webdriver import WebDriver
@@ -9,6 +10,11 @@ from pages.board_page import BoardPage
 fake: Faker = Faker("ru_RU")
 
 
+@allure.epic("Weeek UI")
+@allure.feature("Управление досками")
+@allure.story("Создание доски")
+@allure.title("Создание новой доски в проекте через веб-интерфейс")
+@allure.severity(allure.severity_level.CRITICAL)
 @pytest.mark.ui
 def test_create_board(
     authorized_page: WebDriver, project_for_boards: dict
@@ -32,4 +38,6 @@ def test_create_board(
         By.XPATH,
         f"//*[contains(normalize-space(), '{board_name}')]"
     )
-    assert elements, f"Доска {board_name} не найдена после создания"
+
+    with allure.step(f"Доска {board_name} создана и появилась в проекте"):
+        assert elements, f"Доска {board_name} не найдена после создания"
