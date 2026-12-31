@@ -7,6 +7,8 @@ from pages.project_page import ProjectPage
 from pages.task_page import TaskPage
 from api.base_api import BaseApi
 from api.project_api import ProjectApi
+from api.board_api import BoardApi
+from api.task_api import TaskApi
 from test_data.data_provider import DataProvider
 from faker import Faker
 from pathlib import Path
@@ -166,5 +168,51 @@ def api_project(
 
     try:
         project_api.delete_project(project_id)
+    except Exception:
+        pass
+
+
+@pytest.fixture(scope="function")
+def api_board(
+    api_client: BaseApi, api_project: dict
+) -> Generator[dict, None, None]:
+    """Создаёт доску в проекте через API и удаляет её после теста."""
+    board_api = BoardApi(api_client)
+    base_name = DataProvider().get_board_name()
+    name = f"{base_name} {fake.unique.word()}"
+
+    response = board_api.create_board(name, api_project["id"])
+    assert response.status_code in (200, 201), (
+        f"Доска не создана: {response.status_code} {response.text}"
+    )
+    board_id = response.json()["board"]["id"]
+
+    yield {"id": board_id, "name": name, "project_id": api_project["id"]}
+
+    try:
+        board_api.delete_board(board_id)
+    except Exception:
+        pass
+
+
+@pytest.fixture(scope="function")
+def api_task(
+    api_client: BaseApi, api_project: dict
+) -> Generator[dict, None, None]:
+    """Создаёт задачу в проекте через API и удаляет её после теста."""
+    task_api = TaskApi(api_client)
+    base_title = DataProvider().get_task_title()
+    title = f"{base_title} {fake.unique.word()}"
+
+    response = task_api.create_task(title, api_project["id"])
+    assert response.status_code in (200, 201), (
+        f"Задача не создана: {response.status_code} {response.text}"
+    )
+    task_id = response.json()["task"]["id"]
+
+    yield {"id": task_id, "title": title, "project_id": api_project["id"]}
+
+    try:
+        task_api.delete_task(task_id)
     except Exception:
         pass
